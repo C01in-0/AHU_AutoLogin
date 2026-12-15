@@ -7,12 +7,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 RUNTIME = {
     'README.md': 'README.md',
-    '00_使用说明（先解压，再右键管理员运行安装）.txt': 'packaging/使用说明.txt',
-    '01_一键安装（右键管理员运行）.bat': 'packaging/安装.bat',
-    '02_卸载（右键管理员运行）.bat': 'packaging/卸载.bat',
+    '安大校园网.exe': 'dist/AutoLogin.exe',
+    '使用说明（先解压，再双击安大校园网）.txt': 'packaging/使用说明.txt',
     '程序文件/开源许可.txt': 'LICENSE',
 }
-for name in ('login.exe', 'install.bat', 'install.ps1', 'uninstall.bat', 'uninstall.ps1'):
+for name in ('login.exe', 'install.ps1', 'uninstall.ps1'):
     RUNTIME['程序文件/' + name] = 'dist/login.exe' if name == 'login.exe' else name
 
 
@@ -24,9 +23,9 @@ def main():
     source = {name: name for name in ('ahu_login.py', 'login.pyw', 'build.ps1', 'package.py',
               'requirements-build.txt', 'version_info.txt', 'README.md', 'LICENSE',
               'install.bat', 'install.ps1', 'uninstall.bat', 'uninstall.ps1', 'diagnose.bat', '.env.example')}
-    for folder in ('tests', 'packaging'):
+    for folder in ('tests', 'packaging', 'ui'):
         for path in (ROOT/folder).iterdir():
-            if path.is_file() and path.suffix in ('.py', '.ps1', '.bat', '.txt'):
+            if path.is_file() and (path.name == 'ahu.png' or path.suffix in ('.py', '.ps1', '.bat', '.txt', '.cs', '.xaml', '.manifest', '.ico')):
                 if path.name == '诊断.bat':
                     continue
                 relative = path.relative_to(ROOT).as_posix()

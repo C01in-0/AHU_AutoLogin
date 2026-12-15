@@ -1,4 +1,4 @@
-param([switch]$LibraryOnly)
+param([switch]$LibraryOnly, [switch]$SetupOnly)
 $ErrorActionPreference = 'Stop'
 
 function Test-Admin {
@@ -110,6 +110,7 @@ try {
     & wevtutil.exe sl 'Microsoft-Windows-NetworkProfile/Operational' /e:true
     if ($LASTEXITCODE -ne 0) { throw 'Cannot enable NetworkProfile event log; existing tasks were not changed.' }
     Update-Tasks (Get-TaskDefinitions $directory)
+    if ($SetupOnly) { exit 0 }
     Write-Host '[OK] Five tasks installed. Existing proxy-cleanup tasks were preserved.'
     Start-ScheduledTask -TaskName 'AHU_AutoLogin' -TaskPath '\'
     Write-Host '[OK] Authentication requested. This is not a login-success check.'
