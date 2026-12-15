@@ -13,7 +13,7 @@ function New-TaskXml {
     return @"
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Author>Colin</Author><Description>AHU AutoLogin v1.2</Description></RegistrationInfo>
+  <RegistrationInfo><Author>Colin</Author><Description>AHU AutoLogin v1.3</Description></RegistrationInfo>
   <Triggers>$Trigger</Triggers>
   <Principals><Principal id="System"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
   <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><Enabled>true</Enabled><Hidden>true</Hidden><WakeToRun>false</WakeToRun><ExecutionTimeLimit>PT2M</ExecutionTimeLimit></Settings>
@@ -105,7 +105,7 @@ try {
     if (-not (Test-Admin)) { throw 'Right-click install.bat and choose Run as administrator.' }
     $directory = $PSScriptRoot
     if (-not (Test-Path -LiteralPath (Join-Path $directory 'login.exe'))) { throw 'login.exe is missing. Extract the complete ZIP first.' }
-    Write-Host 'AHU AutoLogin v1.2 | Author: Colin'
+    Write-Host 'AHU AutoLogin v1.3 | Author: Colin'
     Ensure-Config $directory
     & wevtutil.exe sl 'Microsoft-Windows-NetworkProfile/Operational' /e:true
     if ($LASTEXITCODE -ne 0) { throw 'Cannot enable NetworkProfile event log; existing tasks were not changed.' }

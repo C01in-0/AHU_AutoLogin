@@ -6,7 +6,6 @@ import socket
 import struct
 import tempfile
 import unittest
-import importlib.util
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -82,24 +81,19 @@ class EngineTests(unittest.TestCase):
     def test_request_parameters_and_encoding(self):
         env = {'CAMPUS_ACCOUNT':'E123@telecom', 'CAMPUS_PASSWORD':'a&b=+%#中文'}
         request = requests.Request('GET', app.TARGET_URL, params=app.payload_for('172.21.4.242', env)).prepare()
-        self.assertEqual(urlsplit(request.url).path, '/eportal/')
+        self.assertEqual(urlsplit(request.url).path, '/eportal/portal/login')
         values = parse_qs(urlsplit(request.url).query)
+        self.assertIn(int(values.pop('v')[0]), range(500, 10500))
+        # Reference values from the 4.5.2 page's UTF-8 encoding, including reserved characters.
         self.assertEqual(values, {k:[v] for k,v in {
-            'c':'Portal','a':'login','callback':'dr1003','login_method':'1',
-            'user_account':env['CAMPUS_ACCOUNT'],'user_password':env['CAMPUS_PASSWORD'],
-            'wlan_user_ip':'172.21.4.242','jsVersion':'3.3.2','terminal_type':'1','v':'7379','lang':'zh-cn'}.items()})
+            'callback':'130546474744','login_method':'46',
+            'user_account':'324645443703121b1214181a','user_password':'1651154a5c525493cfda91e1f0',
+            'wlan_user_ip':'464045594546594359454345','jsVersion':'4359425945',
+            'terminal_type':'46','encrypt':'1','lang':'zh'}.items()})
 
-    def test_payload_matches_original_source(self):
-        spec = importlib.util.spec_from_file_location('legacy', Path(__file__).with_name('legacy_login.py'))
-        old = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(old)
-        env = {'CAMPUS_ACCOUNT':'E123@telecom', 'CAMPUS_PASSWORD':'a&b=+%#中文'}
-        session = Mock()
-        session.get.return_value = Mock(status_code=200, text='{}')
-        with patch.object(old.requests, 'Session', return_value=session), patch.object(old, 'log'):
-            old.login('172.21.4.242', env)
-        self.assertEqual(app.TARGET_URL, old.TARGET_URL)
-        self.assertEqual(app.payload_for('172.21.4.242', env), session.get.call_args.kwargs['params'])
+    def test_portal_encoding_failure_is_not_a_password_rejection(self):
+        body = '{"code":0,"ret_code":1,"msg":"解密请求参数方法出现异常"}'
+        self.assertEqual(app.classify_response(200, body), (6, 'portal_encoding_error'))
 
     def test_auth_failure_propagates_exit_code(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -115,6 +109,7 @@ class EngineTests(unittest.TestCase):
 
     def test_response_matrix(self):
         cases = [(200, '{"result":1}', 0), (200, 'dr1003({"result":"1"});', 0),
+                 (200, 'dr1003({"result":"ok"})', 0), (500, '<html>系统发生错误</html>', 4),
                  (200, 'dr1003({"result":"0","ret_code":2})', 0),
                  (200, '{"result":0,"ret_code":"2"}', 0),
                  (200, '{"result":0,"ret_code":1}', 5), (200, '<html>login</html>', 6),
@@ -147,6 +142,7 @@ class EngineTests(unittest.TestCase):
         with patch.object(app.requests, 'Session', return_value=session):
             self.assertEqual(app.request_portal(app.Selection('172.21.4.242',18), {}, probe=True)[0], 0)
         self.assertIsNone(session.get.call_args.kwargs['params'])
+        self.assertEqual(urlsplit(session.get.call_args.args[0]).path, '/eportal/portal/index')
 
     def test_exception_logs_do_not_contain_secrets(self):
         session, response = self.fake_session()

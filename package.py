@@ -32,7 +32,7 @@ def main():
                 relative = path.relative_to(ROOT).as_posix()
                 source[relative] = relative
     hashes = []
-    for name, mapping in (('AHU_AutoLogin_v1.2.zip', RUNTIME), ('AHU_AutoLogin_v1.2_source.zip', source)):
+    for name, mapping in (('AHU_AutoLogin_v1.3.zip', RUNTIME), ('AHU_AutoLogin_v1.3_source.zip', source)):
         path = args.output/name
         with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as archive:
             for target, original in mapping.items():
@@ -49,7 +49,7 @@ def main():
             assert not any(Path(n).name in ('.env', 'autologin.log') for n in archive.namelist())
         hashes.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}')
         print(f'Created {name}: {len(mapping)} files')
-    (args.output/'SHA256SUMS_v1.2.txt').write_text('\n'.join(hashes)+'\n', encoding='utf-8')
+    (args.output/'SHA256SUMS_v1.3.txt').write_text('\n'.join(hashes)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

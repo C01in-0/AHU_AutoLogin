@@ -1,4 +1,4 @@
-﻿AHU AutoLogin v1.2｜安大校园网自动认证
+﻿AHU AutoLogin v1.3｜安大校园网自动认证
 作者：Colin
 
 使用方法

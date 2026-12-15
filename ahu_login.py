@@ -3,8 +3,11 @@ import argparse
 import json
 import logging
 from logging.handlers import RotatingFileHandler
+from functools import reduce
+from operator import xor
 import os
 from pathlib import Path
+import random
 import re
 import socket
 import struct
@@ -18,9 +21,12 @@ from requests.adapters import HTTPAdapter
 from urllib3.connection import HTTPConnection
 from urllib3.exceptions import HTTPError as UrllibHTTPError
 
-VERSION = '1.2'
+VERSION = '1.3'
 GATEWAY_IP, GATEWAY_PORT = '172.16.253.3', 801
-TARGET_URL = f'http://{GATEWAY_IP}:{GATEWAY_PORT}/eportal/'
+PORTAL_URL = f'http://{GATEWAY_IP}:{GATEWAY_PORT}/eportal/portal/'
+TARGET_URL = PORTAL_URL + 'login'
+# Public page setting in AHU's a41.js (4.5.2), used for wire encoding only.
+PAGE_MASK = reduce(xor, b'drcom')
 DEFAULT_PREFIXES = ('10.', '172.16.', '172.21.')
 LOG = logging.getLogger('ahu')
 
@@ -141,9 +147,14 @@ class SourceAdapter(HTTPAdapter):
 
 
 def payload_for(ip, env):
-    return {'c': 'Portal', 'a': 'login', 'callback': 'dr1003', 'login_method': '1',
-            'user_account': env['CAMPUS_ACCOUNT'], 'user_password': env['CAMPUS_PASSWORD'],
-            'wlan_user_ip': ip, 'jsVersion': '3.3.2', 'terminal_type': '1', 'v': '7379', 'lang': 'zh-cn'}
+    fields = {'callback': 'dr1003', 'login_method': '1',
+              'user_account': env['CAMPUS_ACCOUNT'], 'user_password': env['CAMPUS_PASSWORD'],
+              'wlan_user_ip': ip, 'jsVersion': '4.5.2', 'terminal_type': '1'}
+    # The portal encodes each field separately, then adds three plain parameters.
+    params = {key: bytes(b ^ PAGE_MASK for b in value.encode('utf-8')).hex()
+              for key, value in fields.items()}
+    params.update(encrypt='1', v=str(random.randrange(500, 10500)), lang='zh')
+    return params
 
 
 def classify_response(status, text):
@@ -157,7 +168,9 @@ def classify_response(status, text):
         return 6, 'invalid_response'
     if not isinstance(data, dict):
         return 6, 'invalid_response'
-    if str(data.get('result')) == '1':
+    if data.get('msg') == '解密请求参数方法出现异常':
+        return 6, 'portal_encoding_error'
+    if str(data.get('result')) in ('1', 'ok'):
         return 0, 'authenticated'
     if str(data.get('result')) == '0' and str(data.get('ret_code')) == '2':
         return 0, 'already_online'
@@ -171,9 +184,10 @@ def request_portal(choice, env, probe=False):
     try:
         with requests.Session() as session:
             session.trust_env = False
-            session.mount(TARGET_URL, SourceAdapter(choice))
+            session.mount(PORTAL_URL, SourceAdapter(choice))
             params = None if probe else payload_for(choice.ip, env)
-            with session.get(TARGET_URL, params=params, timeout=6, allow_redirects=False, stream=True) as response:
+            url = PORTAL_URL + 'index' if probe else TARGET_URL
+            with session.get(url, params=params, timeout=6, allow_redirects=False, stream=True) as response:
                 if probe:
                     return 0, f'gateway_http_{response.status_code}_no_login_sent'
                 body = response.raw.read(65537, decode_content=True)
