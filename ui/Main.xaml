@@ -53,11 +53,10 @@
  </Window.Resources>
  <ScrollViewer Background="White" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
   <Grid ClipToBounds="True">
-   <Image Name="Seal" Width="126" Height="126" HorizontalAlignment="Right" VerticalAlignment="Top"
-          Margin="0,7,27,0" Opacity="0.22" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
-   <StackPanel Margin="32,27,32,15" Name="Form">
-    <TextBlock Text="AHU AutoLogin" FontFamily="Segoe UI" FontSize="26" FontWeight="SemiBold" Foreground="#283F80"/>
-    <TextBlock Text="安徽大学校园网自动登录" FontSize="14" Foreground="#4D5A71" Margin="1,4,0,26"/>
+   <Image Name="Seal" Width="100" Height="100" HorizontalAlignment="Right" VerticalAlignment="Top"
+          Margin="0,10,30,0" Opacity="0.22" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+   <StackPanel Margin="32,31,32,15" Name="Form">
+    <TextBlock Text="AHU AutoLogin" FontFamily="Segoe UI" FontSize="26" FontWeight="SemiBold" Foreground="#283F80" Margin="0,0,0,29"/>
     <TextBlock Text="校园网账号" FontWeight="DemiBold" Margin="0,0,0,7"/>
     <Border Style="{StaticResource Field}">
      <Grid>
@@ -88,10 +87,7 @@
     </Border>
     <DockPanel Margin="0,20,0,19">
      <ToggleButton Name="Auto" DockPanel.Dock="Right" VerticalAlignment="Center" AutomationProperties.Name="自动联网"/>
-     <StackPanel>
-      <TextBlock Text="自动联网" FontWeight="DemiBold"/>
-      <TextBlock Name="AutoHint" FontSize="12" Foreground="#58667C" Margin="0,4,0,0"/>
-     </StackPanel>
+     <TextBlock Text="自动联网" FontWeight="DemiBold" VerticalAlignment="Center"/>
     </DockPanel>
     <Button Name="Connect" IsDefault="True" Height="46" Cursor="Hand" FontSize="15" FontWeight="DemiBold" Foreground="White">
      <Button.Template>

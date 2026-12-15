@@ -138,11 +138,9 @@ internal sealed class Setup {
         hint.Text = KeepPassword ? "已保存，留空沿用原密码" : "输入校园网密码";
         hint.Visibility = (reveal.IsChecked == true ? plain.Text.Length : password.Password.Length) == 0
             ? Visibility.Visible : Visibility.Hidden;
-        Get<TextBlock>("AutoHint").Text = Automatic ? "开机或接入校园网时自动登录" :
-            Disable ? "移除自动任务，保留已有账号设置" : "仅在手动点击时登录";
         connect.Content = Disable ? "关闭自动联网" : Automatic && !installed ?
             (previous ? "更新并连接" : "启用并连接") : "保存并连接";
-        if (!keepStatus) Message(Disable ? "确认后生效，当前网络不会断开" : "登录设置保存在本机", "#58667C");
+        if (!keepStatus) status.Text = "";
     }
 
     // Keep comments, custom network settings and existing credential values when unchanged.
